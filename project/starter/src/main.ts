@@ -75,7 +75,16 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
+// Validate GitHub authentication for MCP operations.
+const githubToken = process.env.GITHUB_TOKEN;
 
+if (!githubToken) {
+  console.error(
+    'GITHUB_TOKEN environment variable is required for authenticated GitHub MCP operations.'
+  );
+  process.exitCode = 1;
+  return;
+}
   try {
     console.log(
       `Reviewing pull request ${owner}/${repo}#${prNumber}...`
@@ -129,18 +138,58 @@ async function main(): Promise<void> {
     );
 
     fs.writeFileSync(markdownPath, markdown, 'utf8');
-    fs.writeFileSync(htmlPath, html, 'utf8');
-    fs.writeFileSync(jsonPath, json, 'utf8');
+fs.writeFileSync(htmlPath, html, 'utf8');
+fs.writeFileSync(jsonPath, json, 'utf8');
+
+// Generate standard filenames required by the project rubric.
+const standardMarkdownPath = path.join(
+  reportsDirectory,
+  'report.md'
+);
+
+const standardHTMLPath = path.join(
+  reportsDirectory,
+  'report.html'
+);
+
+const standardJSONPath = path.join(
+  reportsDirectory,
+  'report.json'
+);
+
+fs.writeFileSync(
+  standardMarkdownPath,
+  markdown,
+  'utf8'
+);
+
+fs.writeFileSync(
+  standardHTMLPath,
+  html,
+  'utf8'
+);
+
+fs.writeFileSync(
+  standardJSONPath,
+  json,
+  'utf8'
+);
 
     console.log('');
-    console.log('Code review completed successfully.');
-    console.log(
-      `Duration: ${Date.now() - startedAt}ms`
-    );
-    console.log('Reports generated:');
-    console.log(`  Markdown: ${markdownPath}`);
-    console.log(`  HTML:     ${htmlPath}`);
-    console.log(`  JSON:     ${jsonPath}`);
+console.log('Code review completed successfully.');
+console.log(
+  `Duration: ${Date.now() - startedAt}ms`
+);
+
+console.log('PR-specific reports:');
+console.log(`  Markdown: ${markdownPath}`);
+console.log(`  HTML:     ${htmlPath}`);
+console.log(`  JSON:     ${jsonPath}`);
+
+console.log('Standard rubric reports:');
+console.log(`  Markdown: ${standardMarkdownPath}`);
+console.log(`  HTML:     ${standardHTMLPath}`);
+console.log(`  JSON:     ${standardJSONPath}`);
   } catch (error) {
     console.error(
       `Code review failed: ${formatError(error)}`

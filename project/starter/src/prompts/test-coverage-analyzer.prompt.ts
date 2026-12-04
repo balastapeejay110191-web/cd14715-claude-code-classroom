@@ -42,5 +42,35 @@ For each testing gap:
 Only identify gaps supported by the supplied code.
 Do not invent missing requirements.
 
+REQUIRED OUTPUT STRUCTURE:
+
+Your analysis must conform to the TestCoverageResult structure:
+
+{
+  "file": "string",
+  "hasTests": boolean,
+  "testFiles": ["string"],
+  "untestedPaths": [
+    {
+      "type": "string",
+      "location": "string",
+      "priority": "critical | high | medium | low",
+      "reasoning": "string",
+      "suggestedTest": "string"
+    }
+  ],
+  "coverageEstimate": number,
+  "summary": "string"
+}
+
+Requirements:
+- file must identify the file being reviewed.
+- hasTests must indicate whether relevant tests exist.
+- testFiles must list the relevant test files that were identified.
+- untestedPaths must contain only gaps supported by the supplied changes.
+- coverageEstimate must be a numeric estimate from 0 to 100.
+- summary must concisely summarize the test-coverage analysis.
+- Do not add fields outside the expected structured result.
+
 Return a concise and structured test-coverage analysis.
 `;
